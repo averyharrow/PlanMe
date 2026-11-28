@@ -1,469 +1,55 @@
-
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f7f5f0">
+<!doctype html>
+<html lang="pl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f4eaff">
 <title>PlanMe</title>
-
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f7f5f0;
-  color: #243b55;
-  min-height: 100vh;
-}
-
-button, input { font: inherit; }
-
-button {
-  cursor: pointer;
-  border: none;
-}
-
-.screen {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 25px;
-}
-
-.logo {
-  font-family: cursive;
-  font-size: 65px;
-  font-style: italic;
-  color: #244c70;
-  text-align: center;
-}
-
-.subtitle {
-  letter-spacing: 5px;
-  color: #8998a8;
-  text-align: center;
-  margin-bottom: 55px;
-}
-
-.card {
-  background: #fffefa;
-  border-radius: 35px;
-  padding: 35px 25px;
-  width: 100%;
-  max-width: 430px;
-  text-align: center;
-  box-shadow: 0 15px 45px #243b5515;
-}
-
-h1 { font-size: 28px; }
-
-p {
-  color: #8994a2;
-  line-height: 1.7;
-}
-
-input {
-  width: 100%;
-  padding: 17px;
-  border: 1px solid #dce2e7;
-  border-radius: 15px;
-  margin: 12px 0;
-  outline-color: #6ca9c5;
-}
-
-.primary {
-  width: 100%;
-  padding: 19px;
-  border-radius: 18px;
-  background: linear-gradient(120deg,#85bdd0,#467f9e);
-  color: white;
-  font-size: 18px;
-  margin-top: 20px;
-}
-
-.hidden { display: none !important; }
-
-#app {
-  max-width: 600px;
-  margin: auto;
-  padding: 25px 18px;
-}
-
-.top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 25px;
-}
-
-.top .logo {
-  font-size: 38px;
-}
-
-.small {
-  background: #e5edf0;
-  color: #345b73;
-  border-radius: 12px;
-  padding: 12px;
-}
-
-.calendar {
-  background: #fffefa;
-  padding: 20px;
-  border-radius: 25px;
-  box-shadow: 0 10px 30px #243b5510;
-}
-
-.month {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.month button {
-  background: #eaf1f3;
-  padding: 10px 15px;
-  border-radius: 10px;
-  color: #345b73;
-}
-
-.week, .days {
-  display: grid;
-  grid-template-columns: repeat(7,1fr);
-  gap: 5px;
-  text-align: center;
-}
-
-.week div {
-  font-size: 12px;
-  color: #8994a2;
-  padding: 8px 0;
-}
-
-.day {
-  padding: 12px 0;
-  border-radius: 12px;
-  background: #f6f6f2;
-  color: #34516b;
-  min-width: 0;
-}
-
-.day.selected {
-  background: #83b7ca;
-  color: white;
-}
-
-.day.today {
-  border: 2px solid #83b7ca;
-}
-
-.day.has-event::after {
-  content: "•";
-  display: block;
-  color: #e3a77c;
-  height: 5px;
-}
-
-.section {
-  background: #fffefa;
-  border-radius: 22px;
-  padding: 22px;
-  margin-top: 20px;
-}
-
-.event {
-  background: #eef4f5;
-  border-radius: 14px;
-  padding: 14px;
-  margin: 10px 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-}
-
-.event button {
-  background: transparent;
-  color: #b36d6d;
-  padding: 8px;
-}
-
-.add {
-  width: 100%;
-  padding: 15px;
-  border-radius: 14px;
-  background: #e6f0f2;
-  color: #345b73;
-  margin-top: 15px;
-}
-
-#eventForm {
-  margin-top: 15px;
-}
-
-.footer {
-  text-align: center;
-  color: #a0a9b1;
-  font-size: 12px;
-  padding: 25px;
-}
-</style>
-</head>
-
-<body>
-
-<!-- POWITANIE -->
-<div id="welcome" class="screen">
-  <div class="logo">PlanMe</div>
-  <div class="subtitle">PLAN TOGETHER</div>
-
-  <div class="card">
-    <h1>Wszystko w jednym planie</h1>
-    <p>Wspólny kalendarz, wspólne wydarzenia i czas zaplanowany razem.</p>
-    <button class="primary" onclick="showLogin()">Rozpocznij</button>
-  </div>
-</div>
-
-<!-- WPISYWANIE IMIENIA -->
-<div id="login" class="screen hidden">
-  <div class="logo">PlanMe</div>
-  <div class="subtitle">PLAN TOGETHER</div>
-
-  <div class="card">
-    <h1>Miło Cię poznać! 💙</h1>
-    <p>Jak mamy Cię nazywać?</p>
-    <input id="username" placeholder="Twoje imię lub pseudonim" maxlength="30">
-    <button class="primary" onclick="enterApp()">Wejdź do PlanMe</button>
-  </div>
-</div>
-
-<!-- APLIKACJA -->
-<div id="app" class="hidden">
-
-  <div class="top">
-    <div>
-      <div class="logo">PlanMe</div>
-      <p id="hello" style="margin:0"></p>
-    </div>
-    <button class="small" onclick="changeName()">Profil ⚙️</button>
-  </div>
-
-  <div class="calendar">
-    <div class="month">
-      <button onclick="moveMonth(-1)">❮</button>
-      <h2 id="monthName"></h2>
-      <button onclick="moveMonth(1)">❯</button>
-    </div>
-
-    <div class="week">
-      <div>Pn</div><div>Wt</div><div>Śr</div>
-      <div>Cz</div><div>Pt</div><div>Sb</div><div>Nd</div>
-    </div>
-
-    <div class="days" id="days"></div>
-  </div>
-
-  <div class="section">
-    <h2 id="selectedTitle">Wydarzenia</h2>
-    <div id="events"></div>
-
-    <button class="add" onclick="toggleForm()">＋ Dodaj wydarzenie</button>
-
-    <div id="eventForm" class="hidden">
-      <input id="eventName" placeholder="Nazwa wydarzenia">
-      <input id="eventTime" type="time">
-      <button class="primary" onclick="saveEvent()">Zapisz wydarzenie</button>
-    </div>
-  </div>
-
-  <div class="footer">PlanMe 💙 Plan together</div>
-</div>
-
+:root{--ink:#29184f;--muted:#786e91;--purple:#783bb6;--line:#e9dff2;--shadow:0 12px 30px #49316b20}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;color:var(--ink);background:linear-gradient(#dcd5ff,#ffe0e8 40%,#fff0d5 68%,#c1dce5);min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}.app{max-width:520px;margin:auto;min-height:100vh;padding-bottom:90px;position:relative}
+.top{height:70px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:27px;font-weight:850}.brand span{color:#9a62d2}.ib{border:0;border-radius:14px;background:#ffffffb8;color:var(--ink);width:42px;height:42px;font-size:21px}
+main{padding:8px 16px 20px}.panel{background:#ffffffdf;backdrop-filter:blur(12px);border:1px solid white;border-radius:25px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+h1{font-size:25px;margin:0 0 5px}h2{font-size:19px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.primary{background:linear-gradient(110deg,#a86de0,#6731a6);color:white;border:0;border-radius:17px;padding:13px 18px;font-weight:750;box-shadow:0 7px 15px #7840aa40}.secondary{background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px 13px;color:var(--ink);font-weight:650}
+.field{width:100%;padding:12px;border:1px solid #ded1ee;border-radius:13px;background:#fff;color:var(--ink)}
+.welcome{min-height:calc(100vh - 90px);display:flex;flex-direction:column;justify-content:center;text-align:center;padding:22px}
+.logo{font:italic bold 55px Georgia;color:#45236f;text-shadow:0 5px 15px #fff}.tag{letter-spacing:5px;color:#786b98;font-size:12px;margin:0 0 35px}
+.wcard{background:#ffffffdf;border:1px solid white;border-radius:32px;padding:35px 24px;box-shadow:0 20px 50px #55347725}.wcard h1{font-size:29px}.wcard p{color:#827b98;line-height:1.7}.wcard button{width:100%;margin-top:15px}
+.month{font-size:21px;font-weight:850;text-align:center}.week,.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.week div{text-align:center;font-size:12px;font-weight:800;padding:10px 0;color:#6d6386}
+.day{min-height:55px;border:1px solid #eee6f5;background:#ffffffc9;border-radius:12px;padding:5px 2px;color:var(--ink)}.day.out{opacity:.35}.day.sel{background:linear-gradient(145deg,#9b55d0,#6f31a8);color:white}.day.today{outline:2px solid #a66bd7}.num{font-weight:800}.dots{display:flex;justify-content:center;gap:3px;margin-top:5px}.dot{width:14px;height:5px;border-radius:8px}
+.legend{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:15px 0 0;font-size:12px}.legend span{display:flex;gap:5px;align-items:center}.swatch{width:11px;height:11px;border-radius:50%}
+.event{display:flex;align-items:center;gap:10px;background:white;border:1px solid var(--line);border-radius:15px;padding:11px;margin-top:9px}.bar{width:5px;align-self:stretch;border-radius:5px}.etime{font-size:12px;color:var(--muted);min-width:78px}.ename{font-weight:800}.empty{text-align:center;padding:22px;color:var(--muted)}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);height:78px;background:#fffaf4ed;backdrop-filter:blur(15px);display:flex;justify-content:space-around;align-items:center;border-top:1px solid white;z-index:4}.nav button{border:0;background:none;color:#756a8b;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px}.nav b{font-size:21px;font-weight:500}.nav .active{color:#7136ad;font-weight:800}.nav .add{width:53px;height:53px;border-radius:50%;background:linear-gradient(145deg,#ad78e4,#682eaa);color:white;font-size:30px;margin-top:-25px;box-shadow:0 7px 17px #7841a955}
+.modalbg{position:fixed;inset:0;background:#21153277;z-index:8;display:flex;align-items:flex-end;justify-content:center;padding:12px}.modal{width:min(520px,100%);max-height:90vh;overflow:auto;background:#fffaff;border-radius:25px;padding:21px;box-shadow:var(--shadow)}.form{display:grid;gap:12px}.form label{display:grid;gap:6px;font-size:13px;font-weight:700;color:#5e5079}.colors{display:flex;gap:9px;flex-wrap:wrap}.color{width:33px;height:33px;border:3px solid white;outline:1px solid #ddd;border-radius:50%}.color.chosen{outline:3px solid #5e348c}.group{display:flex;align-items:center;gap:12px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:16px;margin:9px 0}.emoji{width:46px;height:46px;border-radius:14px;background:#f1e6ff;display:grid;place-items:center;font-size:24px}
+.toast{position:fixed;top:15px;left:50%;transform:translateX(-50%);background:#34204f;color:white;padding:10px 16px;border-radius:13px;z-index:12}
+.hidden{display:none!important}
+</style></head><body><div class="app">
+<header class="top"><button class="ib" id="menu">☰</button><div class="brand">Plan<span>Me</span></div><button class="ib" id="profile">♙</button></header>
+<main id="main"></main><nav class="nav hidden" id="nav"><button data-tab="calendar" class="active"><b>▦</b>Kalendarz</button><button data-tab="events"><b>▤</b>Wydarzenia</button><button class="add" id="add">＋</button><button data-tab="groups"><b>♧</b>Grupy</button><button data-tab="profile"><b>♙</b>Profil</button></nav>
+</div><div id="modal"></div><div id="toast"></div>
 <script>
-let user = localStorage.getItem("planme_user") || "";
-
-let current = new Date();
-let selected = new Date();
-
-let events = JSON.parse(
-  localStorage.getItem("planme_events") || "{}"
-);
-
-function showLogin() {
-  document.getElementById("welcome").classList.add("hidden");
-  document.getElementById("login").classList.remove("hidden");
-}
-
-function enterApp() {
-  const name = document.getElementById("username").value.trim();
-
-  if (!name) {
-    alert("Wpisz swoje imię lub pseudonim 💙");
-    return;
-  }
-
-  user = name;
-  localStorage.setItem("planme_user", user);
-  openApp();
-}
-
-function openApp() {
-  document.getElementById("welcome").classList.add("hidden");
-  document.getElementById("login").classList.add("hidden");
-  document.getElementById("app").classList.remove("hidden");
-
-  document.getElementById("hello").textContent =
-    "Cześć, " + user + "! 💙";
-
-  render();
-}
-
-function changeName() {
-  const name = prompt("Jak mamy Cię teraz nazywać?", user);
-
-  if (name && name.trim()) {
-    user = name.trim();
-    localStorage.setItem("planme_user", user);
-    document.getElementById("hello").textContent =
-      "Cześć, " + user + "! 💙";
-  }
-}
-
-function moveMonth(amount) {
-  current.setMonth(current.getMonth() + amount);
-  render();
-}
-
-function key(date) {
-  return [
-    date.getFullYear(),
-    String(date.getMonth()+1).padStart(2,"0"),
-    String(date.getDate()).padStart(2,"0")
-  ].join("-");
-}
-
-function render() {
-  const year = current.getFullYear();
-  const month = current.getMonth();
-
-  document.getElementById("monthName").textContent =
-    current.toLocaleDateString("pl-PL", {
-      month:"long",
-      year:"numeric"
-    });
-
-  const first = new Date(year,month,1);
-  const offset = (first.getDay()+6)%7;
-  const count = new Date(year,month+1,0).getDate();
-
-  const container = document.getElementById("days");
-  container.innerHTML = "";
-
-  for (let i=0; i<offset; i++) {
-    container.innerHTML += "<div></div>";
-  }
-
-  for (let d=1; d<=count; d++) {
-    const date = new Date(year,month,d);
-    const k = key(date);
-
-    const btn = document.createElement("button");
-    btn.className = "day";
-    btn.textContent = d;
-
-    if (key(selected) === k) btn.classList.add("selected");
-    if (key(new Date()) === k) btn.classList.add("today");
-    if (events[k]?.length) btn.classList.add("has-event");
-
-    btn.onclick = () => {
-      selected = date;
-      render();
-    };
-
-    container.appendChild(btn);
-  }
-
-  showEvents();
-}
-
-function showEvents() {
-  const k = key(selected);
-
-  document.getElementById("selectedTitle").textContent =
-    "Wydarzenia – " + selected.toLocaleDateString("pl-PL");
-
-  const container = document.getElementById("events");
-  container.innerHTML = "";
-
-  const list = events[k] || [];
-
-  if (!list.length) {
-    container.innerHTML =
-      "<p>Na ten dzień nie masz jeszcze planów ✨</p>";
-  }
-
-  list.forEach((event,index) => {
-    const div = document.createElement("div");
-    div.className = "event";
-
-    const info = document.createElement("span");
-    info.textContent = (event.time || "Bez godziny") +
-      " · " + event.name;
-
-    const remove = document.createElement("button");
-    remove.textContent = "Usuń";
-    remove.onclick = () => deleteEvent(index);
-
-    div.append(info,remove);
-    container.appendChild(div);
-  });
-}
-
-function toggleForm() {
-  document.getElementById("eventForm").classList.toggle("hidden");
-}
-
-function saveEvent() {
-  const name = document.getElementById("eventName").value.trim();
-  const time = document.getElementById("eventTime").value;
-
-  if (!name) {
-    alert("Wpisz nazwę wydarzenia!");
-    return;
-  }
-
-  const k = key(selected);
-
-  if (!events[k]) events[k] = [];
-
-  events[k].push({name,time});
-
-  localStorage.setItem("planme_events",JSON.stringify(events));
-
-  document.getElementById("eventName").value = "";
-  document.getElementById("eventTime").value = "";
-  document.getElementById("eventForm").classList.add("hidden");
-
-  render();
-}
-
-function deleteEvent(index) {
-  const k = key(selected);
-  events[k].splice(index,1);
-
-  localStorage.setItem("planme_events",JSON.stringify(events));
-  render();
-}
-
-if (user) {
-  openApp();
-}
-</script>
-
-</body>
-</html>
+const C=['#42a5e8','#f16b9b','#8dbd55','#b36be8','#ff9d36','#54bfd0','#f3bd75','#8e929c'];
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let user=get('pm_user',''),people=get('pm_people',[]),events=get('pm_events',[]),groups=get('pm_groups',[{name:'Rodzina',emoji:'🏡'}]),tab='calendar',month=new Date(),selected=new Date();
+const $=s=>document.querySelector(s),key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,fmt=d=>new Intl.DateTimeFormat('pl-PL',{day:'numeric',month:'long',year:'numeric'}).format(d),save=()=>{localStorage.setItem('pm_user',JSON.stringify(user));localStorage.setItem('pm_people',JSON.stringify(people));localStorage.setItem('pm_events',JSON.stringify(events));localStorage.setItem('pm_groups',JSON.stringify(groups))},esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){$('#toast').innerHTML=`<div class="toast">${esc(t)}</div>`;setTimeout(()=>$('#toast').innerHTML='',2000)}
+function modal(content){$('#modal').innerHTML=`<div class="modalbg" id="bg"><section class="modal">${content}<button class="secondary" id="close" style="width:100%;margin-top:12px">Zamknij</button></section></div>`;$('#close').onclick=close;$('#bg').onclick=e=>{if(e.target.id==='bg')close()}}
+function close(){$('#modal').innerHTML=''}
+function login(){modal(`<h2>Jak mamy Cię nazywać?</h2><div class="form"><label>Imię lub pseudonim<input id="nick" class="field" maxlength="24" placeholder="Np. Ola"></label><button class="primary" id="enter">Wejdź do PlanMe 💜</button></div>`);$('#enter').onclick=()=>{let n=$('#nick').value.trim();if(!n)return toast('Wpisz pseudonim');user=n;people.push({name:n,color:C[people.length%C.length]});save();close();render()}}
+function eventHTML(e){return `<div class="event" data-event="${e.id}"><i class="bar" style="background:${e.color}"></i><div class="etime">${esc(e.time||'Cały dzień')}${e.end?' – '+esc(e.end):''}</div><div><div class="ename">${esc(e.title)}</div><div class="muted">${esc(e.owner||user)}${e.group?' · '+esc(e.group):''}</div></div></div>`}
+function render(){if(!user){$('#nav').classList.add('hidden');$('#main').innerHTML=`<section class="welcome"><div class="logo">PlanMe</div><p class="tag">PLAN TOGETHER</p><div class="wcard"><h1>Wszystko w jednym planie</h1><p>Wspólny kalendarz, wspólne wydarzenia i czas zaplanowany razem.</p><button class="primary" id="start">Rozpocznij →</button></div></section>`;$('#start').onclick=login;return}
+$('#nav').classList.remove('hidden');document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+if(tab==='calendar')calendar();if(tab==='events')eventList();if(tab==='groups')groupList();if(tab==='profile')profilePage()}
+function calendar(){let first=new Date(month.getFullYear(),month.getMonth(),1),offset=(first.getDay()+6)%7,days=new Date(month.getFullYear(),month.getMonth()+1,0).getDate(),prev=new Date(month.getFullYear(),month.getMonth(),0).getDate(),cells='';
+for(let i=0;i<42;i++){let n=i-offset+1,d,out=false;if(n<1){d=new Date(month.getFullYear(),month.getMonth()-1,prev+n);out=true}else if(n>days){d=new Date(month.getFullYear(),month.getMonth()+1,n-days);out=true}else d=new Date(month.getFullYear(),month.getMonth(),n);let ev=events.filter(e=>e.date===key(d));cells+=`<button class="day ${out?'out':''} ${key(d)===key(selected)?'sel':''} ${key(d)===key(new Date())?'today':''}" data-date="${key(d)}"><div class="num">${d.getDate()}</div><div class="dots">${ev.slice(0,3).map(e=>`<i class="dot" style="background:${e.color}"></i>`).join('')}</div></button>`}
+let legends=people.map(p=>`<span><i class="swatch" style="background:${p.color}"></i>${esc(p.name)}</span>`).join(''),dayEvents=events.filter(e=>e.date===key(selected)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+$('#main').innerHTML=`<section class="panel"><div class="row"><div><h1>Cześć, ${esc(user)}! 💜</h1><div class="muted">Zaplanujmy coś miłego</div></div><button class="secondary" id="today">Dziś</button></div><div class="row" style="margin:17px 0"><button class="ib" id="prev">‹</button><div class="month">${new Intl.DateTimeFormat('pl-PL',{month:'long',year:'numeric'}).format(month)}</div><button class="ib" id="next">›</button></div><div class="week">${['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'].map(x=>`<div>${x}</div>`).join('')}</div><div class="cal">${cells}</div><div class="legend">${legends}</div></section><section class="panel"><div class="row"><div><h2>${fmt(selected)}</h2><div class="muted">Wydarzenia w tym dniu</div></div><button class="secondary" id="dayadd">＋ Dodaj</button></div>${dayEvents.length?dayEvents.map(eventHTML).join(''):'<div class="empty">Na razie pusto 🌷<br>Dodaj wydarzenie do tego dnia.</div>'}</section>`;
+$('#prev').onclick=()=>{month.setMonth(month.getMonth()-1);render()};$('#next').onclick=()=>{month.setMonth(month.getMonth()+1);render()};$('#today').onclick=()=>{month=new Date();selected=new Date();render()};$('#dayadd').onclick=addEvent;
+document.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{selected=new Date(b.dataset.date+'T12:00:00');month=new Date(selected.getFullYear(),selected.getMonth(),1);render()});document.querySelectorAll('[data-event]').forEach(b=>b.onclick=()=>details(b.dataset.event))}
+function eventList(){let sorted=[...events].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));$('#main').innerHTML=`<section class="panel"><h1>Wydarzenia</h1><p class="muted">Twój plan w jednym miejscu</p>${sorted.length?sorted.map(e=>`<div class="muted" style="margin-top:12px">${fmt(new Date(e.date+'T12:00:00'))}</div>${eventHTML(e)}`).join(''):'<div class="empty">Nie masz jeszcze wydarzeń 🌼</div>'}<button class="primary" id="newEv" style="width:100%;margin-top:16px">＋ Dodaj wydarzenie</button></section>`;$('#newEv').onclick=addEvent;document.querySelectorAll('[data-event]').forEach(b=>b.onclick=()=>details(b.dataset.event))}
+function addEvent(){let p=people.find(x=>x.name===user),col=p?.color||C[0];modal(`<h2>Nowe wydarzenie</h2><div class="form"><label>Tytuł<input id="title" class="field" maxlength="70" placeholder="Np. Kolacja rodzinna"></label><label>Data<input id="date" class="field" type="date" value="${key(selected)}"></label><div class="row"><label style="flex:1">Od<input id="time" class="field" type="time" value="17:00"></label><label style="flex:1">Do<input id="end" class="field" type="time" value="18:00"></label></div><label>Grupa<select id="evgroup" class="field"><option value="">Bez grupy</option>${groups.map(g=>`<option>${esc(g.name)}</option>`).join('')}</select></label><label>Kolor<div class="colors">${C.map(c=>`<button class="color ${c===col?'chosen':''}" type="button" data-col="${c}" style="background:${c}"></button>`).join('')}</div></label><button class="primary" id="saveEv">Zapisz wydarzenie</button></div>`);document.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{col=b.dataset.col;document.querySelectorAll('[data-col]').forEach(x=>x.classList.toggle('chosen',x===b))});$('#saveEv').onclick=()=>{let title=$('#title').value.trim();if(!title)return toast('Wpisz tytuł wydarzenia');events.push({id:String(Date.now()),title,date:$('#date').value,time:$('#time').value,end:$('#end').value,group:$('#evgroup').value,color:col,owner:user});selected=new Date($('#date').value+'T12:00:00');month=new Date(selected.getFullYear(),selected.getMonth(),1);save();close();tab='calendar';render();toast('Zapisano wydarzenie 🌷')}}
+function details(id){let e=events.find(x=>x.id===id);if(!e)return;modal(`<h2>${esc(e.title)}</h2><p class="muted">${fmt(new Date(e.date+'T12:00:00'))} · ${esc(e.time||'Cały dzień')} ${e.end?'– '+esc(e.end):''}</p><p>${e.group?'Grupa: '+esc(e.group):'Bez grupy'}<br>Dodane przez: ${esc(e.owner)}</p><button class="secondary" id="delete" style="width:100%;color:#a33">Usuń wydarzenie</button>`);$('#delete').onclick=()=>{events=events.filter(x=>x.id!==id);save();close();render();toast('Usunięto wydarzenie')}}
+function groupList(){$('#main').innerHTML=`<section class="panel"><h1>Moje grupy</h1><p class="muted">Porządkuj plany według osób i spraw</p>${groups.map((g,i)=>`<div class="group"><div class="emoji">${g.emoji}</div><div style="flex:1"><b>${esc(g.name)}</b><div class="muted">Grupa PlanMe</div></div><button class="secondary" data-edit="${i}">Edytuj</button></div>`).join('')}<button class="primary" id="newGroup" style="width:100%;margin-top:12px">＋ Utwórz grupę</button><p class="muted" style="margin-top:12px">Na razie grupy i wydarzenia zapisują się na tym urządzeniu.</p></section>`;$('#newGroup').onclick=()=>editGroup();document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editGroup(+b.dataset.edit))}
+function editGroup(i=null){let g=i===null?{name:'',emoji:'👥'}:groups[i];modal(`<h2>${i===null?'Nowa grupa':'Edytuj grupę'}</h2><div class="form"><label>Nazwa<input id="gname" class="field" value="${esc(g.name)}" placeholder="Np. Znajomi"></label><label>Ikona<select id="gemoji" class="field">${['👥','🏡','💼','🎒','🎉','💜'].map(x=>`<option ${x===g.emoji?'selected':''}>${x}</option>`).join('')}</select></label><button class="primary" id="gSave">Zapisz</button>${i!==null?'<button class="secondary" id="gDelete">Usuń grupę</button>':''}</div>`);$('#gSave').onclick=()=>{let n=$('#gname').value.trim();if(!n)return toast('Wpisz nazwę');if(i===null)groups.push({name:n,emoji:$('#gemoji').value});else groups[i]={name:n,emoji:$('#gemoji').value};save();close();render()};if(i!==null)$('#gDelete').onclick=()=>{groups.splice(i,1);save();close();render()}}
+function profilePage(){let p=people.find(x=>x.name===user);$('#main').innerHTML=`<section class="panel"><h1>Twój profil</h1><p class="muted">Bez hasła i rejestracji — używasz pseudonimu.</p><div class="group"><div class="emoji">👤</div><div><b>${esc(user)}</b><div class="muted">Ten telefon</div></div></div><h2 style="margin-top:20px">Twój kolor w kalendarzu</h2><div class="colors">${C.map(c=>`<button class="color ${p?.color===c?'chosen':''}" data-profilecolor="${c}" style="background:${c}"></button>`).join('')}</div><button class="secondary" id="rename" style="width:100%;margin-top:20px">Zmień pseudonim</button><button class="secondary" id="logout" style="width:100%;margin-top:9px">Wyjdź z profilu</button></section>`;document.querySelectorAll('[data-profilecolor]').forEach(b=>b.onclick=()=>{if(p)p.color=b.dataset.profilecolor;save();render()});$('#rename').onclick=()=>{modal(`<h2>Zmień pseudonim</h2><input id="newnick" class="field" value="${esc(user)}"><button class="primary" id="renSave" style="width:100%;margin-top:12px">Zapisz</button>`);$('#renSave').onclick=()=>{let n=$('#newnick').value.trim();if(!n)return;let old=user;user=n;if(p)p.name=n;events.forEach(e=>{if(e.owner===old)e.owner=n});save();close();render()}};$('#logout').onclick=()=>{user='';save();render()}}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('#add').onclick=addEvent;$('#profile').onclick=()=>{if(user){tab='profile';render()}else login()};$('#menu').onclick=()=>{if(user){tab='profile';render()}else login()};render();
+</script></body></html>
