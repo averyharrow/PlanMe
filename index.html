@@ -1,6 +1,9 @@
 <!doctype html>
-<html lang="pl"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f4eaff">
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4eaff">
 <title>PlanMe</title>
 <style>
 :root{--ink:#29184f;--muted:#786e91;--purple:#783bb6;--line:#e9dff2;--shadow:0 12px 30px #49316b20}
@@ -22,19 +25,59 @@ h1{font-size:25px;margin:0 0 5px}h2{font-size:19px;margin:0 0 12px}.muted{color:
 .modalbg{position:fixed;inset:0;background:#21153277;z-index:8;display:flex;align-items:flex-end;justify-content:center;padding:12px}.modal{width:min(520px,100%);max-height:90vh;overflow:auto;background:#fffaff;border-radius:25px;padding:21px;box-shadow:var(--shadow)}.form{display:grid;gap:12px}.form label{display:grid;gap:6px;font-size:13px;font-weight:700;color:#5e5079}.colors{display:flex;gap:9px;flex-wrap:wrap}.color{width:33px;height:33px;border:3px solid white;outline:1px solid #ddd;border-radius:50%}.color.chosen{outline:3px solid #5e348c}.group{display:flex;align-items:center;gap:12px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:16px;margin:9px 0}.emoji{width:46px;height:46px;border-radius:14px;background:#f1e6ff;display:grid;place-items:center;font-size:24px}
 .toast{position:fixed;top:15px;left:50%;transform:translateX(-50%);background:#34204f;color:white;padding:10px 16px;border-radius:13px;z-index:12}
 .hidden{display:none!important}
-</style></head><body><div class="app">
+</style>
+</head>
+<body>
+<div class="app">
 <header class="top"><button class="ib" id="menu">☰</button><div class="brand">Plan<span>Me</span></div><button class="ib" id="profile">♙</button></header>
-<main id="main"></main><nav class="nav hidden" id="nav"><button data-tab="calendar" class="active"><b>▦</b>Kalendarz</button><button data-tab="events"><b>▤</b>Wydarzenia</button><button class="add" id="add">＋</button><button data-tab="groups"><b>♧</b>Grupy</button><button data-tab="profile"><b>♙</b>Profil</button></nav>
+<main id="main"></main>
+<nav class="nav hidden" id="nav"><button data-tab="calendar" class="active"><b>▦</b>Kalendarz</button><button data-tab="events"><b>▤</b>Wydarzenia</button><button class="add" id="add">＋</button><button data-tab="groups"><b>♧</b>Grupy</button><button data-tab="profile"><b>♙</b>Profil</button></nav>
 </div><div id="modal"></div><div id="toast"></div>
-<script>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+// Wklej tutaj Project URL oraz Publishable key ze swojego projektu Supabase.
+// Nie używaj SUPABASE_SECRET_KEY w kodzie strony.
+const SUPABASE_URL = 'https://knwckxgitgoemobrshjs.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_7pgGFUB31xrbi60wl25swA_M2-dRRz3';
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
 const C=['#42a5e8','#f16b9b','#8dbd55','#b36be8','#ff9d36','#54bfd0','#f3bd75','#8e929c'];
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-let user=get('pm_user',''),people=get('pm_people',[]),events=get('pm_events',[]),groups=get('pm_groups',[{name:'Rodzina',emoji:'🏡'}]),tab='calendar',month=new Date(),selected=new Date();
+let user=get('pm_user',''),people=get('pm_people',[]),events=get('pm_events',[]),groups=get('pm_groups',[{name:'Rodzina',emoji:'🏡'}]),tab='calendar',month=new Date(),selected=new Date(),authUser=null;
 const $=s=>document.querySelector(s),key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,fmt=d=>new Intl.DateTimeFormat('pl-PL',{day:'numeric',month:'long',year:'numeric'}).format(d),save=()=>{localStorage.setItem('pm_user',JSON.stringify(user));localStorage.setItem('pm_people',JSON.stringify(people));localStorage.setItem('pm_events',JSON.stringify(events));localStorage.setItem('pm_groups',JSON.stringify(groups))},esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function toast(t){$('#toast').innerHTML=`<div class="toast">${esc(t)}</div>`;setTimeout(()=>$('#toast').innerHTML='',2000)}
+function toast(t){$('#toast').innerHTML=`<div class="toast">${esc(t)}</div>`;setTimeout(()=>$('#toast').innerHTML='',2500)}
 function modal(content){$('#modal').innerHTML=`<div class="modalbg" id="bg"><section class="modal">${content}<button class="secondary" id="close" style="width:100%;margin-top:12px">Zamknij</button></section></div>`;$('#close').onclick=close;$('#bg').onclick=e=>{if(e.target.id==='bg')close()}}
 function close(){$('#modal').innerHTML=''}
-function login(){modal(`<h2>Jak mamy Cię nazywać?</h2><div class="form"><label>Imię lub pseudonim<input id="nick" class="field" maxlength="24" placeholder="Np. Ola"></label><button class="primary" id="enter">Wejdź do PlanMe 💜</button></div>`);$('#enter').onclick=()=>{let n=$('#nick').value.trim();if(!n)return toast('Wpisz pseudonim');user=n;people.push({name:n,color:C[people.length%C.length]});save();close();render()}}
+async function ensureAuthUser(){
+  const {data,error}=await supabase.auth.getSession();
+  if(error)throw error;
+  if(data.session?.user){authUser=data.session.user;return authUser}
+  const {data:created,error:createError}=await supabase.auth.signInAnonymously();
+  if(createError)throw createError;
+  authUser=created.user;
+  return authUser;
+}
+async function saveProfileToCloud(displayName,color){
+  const au=await ensureAuthUser();
+  const {error}=await supabase.from('profiles').upsert({
+    id:au.id,display_name:displayName,color:color
+  },{onConflict:'id'});
+  if(error)throw error;
+  return au;
+}
+async function login(){
+  modal(`<h2>Jak mamy Cię nazywać?</h2><div class="form"><label>Imię lub pseudonim<input id="nick" class="field" maxlength="24" placeholder="Np. Ola"></label><button class="primary" id="enter">Wejdź do PlanMe 💜</button><div class="muted">Do utworzenia profilu potrzebne jest połączenie z internetem.</div></div>`);
+  $('#enter').onclick=async()=>{
+    let n=$('#nick').value.trim();if(!n)return toast('Wpisz pseudonim');
+    const btn=$('#enter');btn.disabled=true;btn.textContent='Łączenie…';
+    try{
+      const color=C[people.length%C.length];
+      await saveProfileToCloud(n,color);
+      user=n;people=[{name:n,color}];save();close();render();toast('Profil zapisany w PlanMe 💜');
+    }catch(e){console.error(e);btn.disabled=false;btn.textContent='Wejdź do PlanMe 💜';toast('Nie udało się połączyć. Sprawdź URL, klucz i ustawienia Supabase.')}
+  };
+}
 function eventHTML(e){return `<div class="event" data-event="${e.id}"><i class="bar" style="background:${e.color}"></i><div class="etime">${esc(e.time||'Cały dzień')}${e.end?' – '+esc(e.end):''}</div><div><div class="ename">${esc(e.title)}</div><div class="muted">${esc(e.owner||user)}${e.group?' · '+esc(e.group):''}</div></div></div>`}
 function render(){if(!user){$('#nav').classList.add('hidden');$('#main').innerHTML=`<section class="welcome"><div class="logo">PlanMe</div><p class="tag">PLAN TOGETHER</p><div class="wcard"><h1>Wszystko w jednym planie</h1><p>Wspólny kalendarz, wspólne wydarzenia i czas zaplanowany razem.</p><button class="primary" id="start">Rozpocznij →</button></div></section>`;$('#start').onclick=login;return}
 $('#nav').classList.remove('hidden');document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
@@ -50,6 +93,23 @@ function addEvent(){let p=people.find(x=>x.name===user),col=p?.color||C[0];modal
 function details(id){let e=events.find(x=>x.id===id);if(!e)return;modal(`<h2>${esc(e.title)}</h2><p class="muted">${fmt(new Date(e.date+'T12:00:00'))} · ${esc(e.time||'Cały dzień')} ${e.end?'– '+esc(e.end):''}</p><p>${e.group?'Grupa: '+esc(e.group):'Bez grupy'}<br>Dodane przez: ${esc(e.owner)}</p><button class="secondary" id="delete" style="width:100%;color:#a33">Usuń wydarzenie</button>`);$('#delete').onclick=()=>{events=events.filter(x=>x.id!==id);save();close();render();toast('Usunięto wydarzenie')}}
 function groupList(){$('#main').innerHTML=`<section class="panel"><h1>Moje grupy</h1><p class="muted">Porządkuj plany według osób i spraw</p>${groups.map((g,i)=>`<div class="group"><div class="emoji">${g.emoji}</div><div style="flex:1"><b>${esc(g.name)}</b><div class="muted">Grupa PlanMe</div></div><button class="secondary" data-edit="${i}">Edytuj</button></div>`).join('')}<button class="primary" id="newGroup" style="width:100%;margin-top:12px">＋ Utwórz grupę</button><p class="muted" style="margin-top:12px">Na razie grupy i wydarzenia zapisują się na tym urządzeniu.</p></section>`;$('#newGroup').onclick=()=>editGroup();document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editGroup(+b.dataset.edit))}
 function editGroup(i=null){let g=i===null?{name:'',emoji:'👥'}:groups[i];modal(`<h2>${i===null?'Nowa grupa':'Edytuj grupę'}</h2><div class="form"><label>Nazwa<input id="gname" class="field" value="${esc(g.name)}" placeholder="Np. Znajomi"></label><label>Ikona<select id="gemoji" class="field">${['👥','🏡','💼','🎒','🎉','💜'].map(x=>`<option ${x===g.emoji?'selected':''}>${x}</option>`).join('')}</select></label><button class="primary" id="gSave">Zapisz</button>${i!==null?'<button class="secondary" id="gDelete">Usuń grupę</button>':''}</div>`);$('#gSave').onclick=()=>{let n=$('#gname').value.trim();if(!n)return toast('Wpisz nazwę');if(i===null)groups.push({name:n,emoji:$('#gemoji').value});else groups[i]={name:n,emoji:$('#gemoji').value};save();close();render()};if(i!==null)$('#gDelete').onclick=()=>{groups.splice(i,1);save();close();render()}}
-function profilePage(){let p=people.find(x=>x.name===user);$('#main').innerHTML=`<section class="panel"><h1>Twój profil</h1><p class="muted">Bez hasła i rejestracji — używasz pseudonimu.</p><div class="group"><div class="emoji">👤</div><div><b>${esc(user)}</b><div class="muted">Ten telefon</div></div></div><h2 style="margin-top:20px">Twój kolor w kalendarzu</h2><div class="colors">${C.map(c=>`<button class="color ${p?.color===c?'chosen':''}" data-profilecolor="${c}" style="background:${c}"></button>`).join('')}</div><button class="secondary" id="rename" style="width:100%;margin-top:20px">Zmień pseudonim</button><button class="secondary" id="logout" style="width:100%;margin-top:9px">Wyjdź z profilu</button></section>`;document.querySelectorAll('[data-profilecolor]').forEach(b=>b.onclick=()=>{if(p)p.color=b.dataset.profilecolor;save();render()});$('#rename').onclick=()=>{modal(`<h2>Zmień pseudonim</h2><input id="newnick" class="field" value="${esc(user)}"><button class="primary" id="renSave" style="width:100%;margin-top:12px">Zapisz</button>`);$('#renSave').onclick=()=>{let n=$('#newnick').value.trim();if(!n)return;let old=user;user=n;if(p)p.name=n;events.forEach(e=>{if(e.owner===old)e.owner=n});save();close();render()}};$('#logout').onclick=()=>{user='';save();render()}}
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('#add').onclick=addEvent;$('#profile').onclick=()=>{if(user){tab='profile';render()}else login()};$('#menu').onclick=()=>{if(user){tab='profile';render()}else login()};render();
-</script></body></html>
+function profilePage(){let p=people.find(x=>x.name===user);$('#main').innerHTML=`<section class="panel"><h1>Twój profil</h1><p class="muted">Konto anonimowe PlanMe. Zachowaj dostęp do tej przeglądarki — odzyskiwanie konta na innym urządzeniu dodamy osobno.</p><div class="group"><div class="emoji">👤</div><div><b>${esc(user)}</b><div class="muted">Profil PlanMe</div></div></div><h2 style="margin-top:20px">Twój kolor w kalendarzu</h2><div class="colors">${C.map(c=>`<button class="color ${p?.color===c?'chosen':''}" data-profilecolor="${c}" style="background:${c}"></button>`).join('')}</div><button class="secondary" id="rename" style="width:100%;margin-top:20px">Zmień pseudonim</button><button class="secondary" id="logout" style="width:100%;margin-top:9px">Wyjdź z profilu na tym urządzeniu</button></section>`;document.querySelectorAll('[data-profilecolor]').forEach(b=>b.onclick=async()=>{try{if(p)p.color=b.dataset.profilecolor;save();const {error}=await supabase.from('profiles').update({color:b.dataset.profilecolor}).eq('id',authUser.id);if(error)throw error;render()}catch(e){console.error(e);toast('Nie udało się zapisać koloru w bazie')}});$('#rename').onclick=()=>{modal(`<h2>Zmień pseudonim</h2><input id="newnick" class="field" value="${esc(user)}"><button class="primary" id="renSave" style="width:100%;margin-top:12px">Zapisz</button>`);$('#renSave').onclick=async()=>{let n=$('#newnick').value.trim();if(!n)return;try{const {error}=await supabase.from('profiles').update({display_name:n}).eq('id',authUser.id);if(error)throw error;let old=user;user=n;if(p)p.name=n;events.forEach(e=>{if(e.owner===old)e.owner=n});save();close();render()}catch(e){console.error(e);toast('Nie udało się zmienić pseudonimu')}}};$('#logout').onclick=()=>{user='';people=[];save();render();toast('Profil ukryty na tym urządzeniu. Konto anonimowe pozostaje zapisane w przeglądarce.')}}
+async function boot(){
+  try{
+    const {data,error}=await supabase.auth.getSession();if(error)throw error;
+    if(data.session?.user){
+      authUser=data.session.user;
+      const {data:profile,error:profileError}=await supabase.from('profiles').select('display_name,color').eq('id',authUser.id).maybeSingle();
+      if(profileError)throw profileError;
+      if(profile?.display_name){
+        user=profile.display_name;people=[{name:user,color:profile.color||C[0]}];save();
+      }
+    }
+  }catch(e){console.error(e);toast('Nie udało się odczytać profilu z Supabase.')}
+  render();
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('#add').onclick=addEvent;$('#profile').onclick=()=>{if(user){tab='profile';render()}else login()};$('#menu').onclick=()=>{if(user){tab='profile';render()}else login()};boot();
+</script>
+</body>
+</html>
+
